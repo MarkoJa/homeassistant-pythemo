@@ -32,6 +32,14 @@ To set up the Themo integration, follow these steps:
 5. **Air Temperature Entity**: Monitor the air temperature with the Themo device.
 6. **Energy statistics**: Hourly energy use reported by the Themo cloud is imported into Home Assistant's long-term statistics as `themo:energy_<device id>` (kWh), named "Themo <device name>". Add them to the Energy dashboard under *Individual devices*. The first run imports the past 13 days (the API only serves 14 days); after that new hours are imported every 30 minutes. An hour appears once it has ended and the cloud has reported it. These are statistics, not entities, so they don't show up as sensors.
 7. **Energy today Entity**: Today's energy (kWh, local day) summed from the imported hours, with yesterday's total in the `last_period` attribute. It lags behind by about an hour, because an hour only counts once the cloud has reported it.
+8. **Target temperature Entity**: The temperature the thermostat currently heats to: on a schedule the cloud's planned target for the current hour (`MinTemperature` from the hourly data, refreshed with the energy import every 30 minutes), in manual mode the manual temperature, unknown when off. Attributes `source` (`schedule`/`manual`/`off`), `schedule`, `max_temperature` (the cloud's `MaxTemperature` for the hour), `next_change` and `next_temperature` (the next planned target change). The climate entity also has a `scheduled_temperature` attribute while following a schedule. The API recomputes past hours from the current schedule, so only current and future hours are used.
+9. **Presets** are the device's heating (`MinTemperature`) schedules, and the active preset is the schedule the device reports as active (`ActiveScheduleId`). Upper-limit (`MaxTemperature`) schedules are not offered as presets.
+10. **Diagnostic entities**: *Heater power* (the power configured in the Themo app, kW; the cloud's energy figures are on-time × this), *Child lock* (`off`/`on`/`hard_lock`/`timer_boost`) and *Last update* (when the thermostat last sent data; attribute `connected`).
+11. **Availability**: a thermostat's entities become unavailable while the cloud reports it disconnected.
+
+### API calls
+
+Every 2 minutes two calls per Themo environment (all devices with their state, and all schedules), whatever the number of thermostats. Every 30 minutes one hourly-data call per device (energy import and planned targets).
 
 ## Known Issues
 
