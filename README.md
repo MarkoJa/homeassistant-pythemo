@@ -2,6 +2,8 @@
 
 `homeassistant-pythemo` is an integration for Home Assistant that provides control and monitoring of your Themo devices via Home Assistant.
 
+This is a fork of [JonneDatanen/homeassistant-pythemo](https://github.com/JonneDatanen/homeassistant-pythemo) that has diverged from it (energy statistics, scheduled target temperature, environment-wide polling, diagnostics). Releases use the `-energy` version suffix. Report issues for this fork [here](https://github.com/MarkoJa/homeassistant-pythemo/issues), not upstream.
+
 ## Installation
 
 To install `homeassistant-pythemo`, use HACS (Home Assistant Community Store):
@@ -9,7 +11,7 @@ To install `homeassistant-pythemo`, use HACS (Home Assistant Community Store):
 1. Open HACS in your Home Assistant instance.
 2. Navigate to the "Integrations" tab.
 3. Click on the three dots in the top right corner and select "Custom repositories".
-4. In the "Repository" field, enter `https://github.com/JonneDatanen/homeassistant-pythemo`.
+4. In the "Repository" field, enter `https://github.com/MarkoJa/homeassistant-pythemo`.
 5. In the "Category" dropdown, select "Integration".
 6. Click "Add" to add the repository.
 7. Now, search for "themo" in the "Integrations" tab and install it.
@@ -48,7 +50,7 @@ Every 2 minutes two calls per Themo environment (all devices with their state, a
 
 ## Contributions
 
-For issues, contributions, or feature requests related to this integration, please refer to the GitHub repository. For cloud connection implementation details, check out the [pythemo](https://github.com/JonneDatanen/pythemo) package or [Themo API Documentation](https://connect.themo.io/swagger/index.html).
+For issues, contributions, or feature requests related to this fork, please use [its issue tracker](https://github.com/MarkoJa/homeassistant-pythemo/issues). For cloud connection implementation details, check out the [pythemo](https://github.com/JonneDatanen/pythemo) package or [Themo API Documentation](https://connect.themo.io/swagger/index.html).
 
 ## License
 
