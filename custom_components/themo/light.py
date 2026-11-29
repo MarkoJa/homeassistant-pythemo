@@ -15,7 +15,7 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
 )
 
-from .helpers import async_setup_device
+from .helpers import ThemoAvailabilityMixin, async_setup_device
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ async def async_setup_entry(
     await async_setup_device(hass, entry, async_add_entities, [ThemoLight])
 
 
-class ThemoLight(CoordinatorEntity, LightEntity):
+class ThemoLight(ThemoAvailabilityMixin, CoordinatorEntity, LightEntity):
     """Representation of a Themo Light entity."""
 
     def __init__(

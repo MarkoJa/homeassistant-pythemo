@@ -9,6 +9,7 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DOMAIN
+from .extra import DeviceExtra
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -39,3 +40,24 @@ async def async_setup_device(
     ]
 
     async_add_entities(entities)
+
+
+class ThemoExtraMixin:
+    """Access to the device's DeviceExtra; expects ``self._device``."""
+
+    @property
+    def _extra(self) -> DeviceExtra | None:
+        return self.hass.data[DOMAIN].get("extras", {}).get(self._device.id)
+
+
+class ThemoAvailabilityMixin(ThemoExtraMixin):
+    """Unavailable while the Themo cloud reports the device as disconnected.
+
+    Put before CoordinatorEntity in the base classes.
+    """
+
+    @property
+    def available(self) -> bool:
+        """Return False if the coordinator failed or the device is offline."""
+        extra = self._extra
+        return super().available and (extra is None or extra.connected is not False)

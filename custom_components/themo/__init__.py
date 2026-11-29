@@ -17,7 +17,7 @@ from homeassistant.helpers.event import (
     async_track_time_interval,
 )
 from homeassistant.helpers.httpx_client import create_async_httpx_client
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
 from .energy import (
@@ -25,6 +25,7 @@ from .energy import (
     async_get_daily_energy,
     async_import_energy,
 )
+from .extra import DeviceExtra, async_update_devices
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,14 +46,23 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     )
     await themo_client.authenticate()
     devices = await themo_client.get_all_devices()
+    extras = {device.id: DeviceExtra() for device in devices}
 
     async def async_update_data() -> list:
-        """Fetch data from API endpoint."""
-        for device in devices:
+        """Fetch every device's state and schedules (two calls per environment)."""
+        try:
             try:
-                await device.update_state()
-            except httpx.ConnectTimeout:
-                _LOGGER.warning("Timeout while updating device state: %s", device.name)
+                await async_update_devices(themo_client, devices, extras)
+            except httpx.HTTPStatusError as err:
+                if err.response.status_code != 401:
+                    raise
+                await themo_client.authenticate()
+                await async_update_devices(themo_client, devices, extras)
+        except httpx.TimeoutException:
+            # Keep the previous values, as before; the next poll will retry
+            _LOGGER.warning("Timeout while updating Themo devices")
+        except httpx.HTTPError as err:
+            raise UpdateFailed(f"Failed to update Themo devices: {err}") from err
         return devices
 
     coordinator = DataUpdateCoordinator(
@@ -67,12 +77,12 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         """Import new hourly energy data, logging in again if the token expired."""
         try:
             try:
-                await async_import_energy(hass, themo_client, devices)
+                await async_import_energy(hass, themo_client, devices, extras)
             except httpx.HTTPStatusError as err:
                 if err.response.status_code != 401:
                     raise
                 await themo_client.authenticate()
-                await async_import_energy(hass, themo_client, devices)
+                await async_import_energy(hass, themo_client, devices, extras)
         except httpx.HTTPError as err:
             _LOGGER.warning("Failed to import Themo energy data: %s", err)
         # Also without new data, so today starts from 0 after midnight
@@ -85,6 +95,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         "devices": devices,
         "coordinator": coordinator,
         "daily_energy": {},
+        "extras": extras,
     }
     await hass.config_entries.async_forward_entry_setups(
         config_entry, [Platform.LIGHT, Platform.CLIMATE, Platform.SENSOR]

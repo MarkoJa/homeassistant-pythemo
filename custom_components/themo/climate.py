@@ -20,7 +20,7 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
 )
 
-from .helpers import async_setup_device
+from .helpers import ThemoAvailabilityMixin, async_setup_device
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ async def async_setup_entry(
     await async_setup_device(hass, entry, async_add_entities, [ThemoClimate])
 
 
-class ThemoClimate(CoordinatorEntity, ClimateEntity):
+class ThemoClimate(ThemoAvailabilityMixin, CoordinatorEntity, ClimateEntity):
     """Representation of a Themo Climate entity."""
 
     def __init__(
@@ -86,6 +86,18 @@ class ThemoClimate(CoordinatorEntity, ClimateEntity):
     def target_temperature(self) -> float | None:
         """Return the target temperature."""
         return self._device.manual_temperature
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return the schedule's current target while following a schedule.
+
+        Not target_temperature: that would make the UI offer setting it, which
+        only works in manual mode.
+        """
+        if self.hvac_mode != HVACMode.AUTO:
+            return None
+        extra = self._extra
+        return {"scheduled_temperature": extra.target_temperature if extra else None}
 
     @property
     def hvac_mode(self) -> str:
