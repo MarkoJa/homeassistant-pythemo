@@ -2,15 +2,15 @@
     "domain": "themo",
     "name": "Themo",
     "codeowners": [
-        "@JonneDatanen"
+        "@MarkoJa"
     ],
     "config_flow": true,
     "dependencies": [
         "recorder"
     ],
-    "documentation": "https://github.com/JonneDatanen/homeassistant-pythemo",
+    "documentation": "https://github.com/MarkoJa/homeassistant-pythemo",
     "iot_class": "cloud_polling",
-    "issue_tracker": "https://github.com/JonneDatanen/homeassistant-pythemo/issues",
+    "issue_tracker": "https://github.com/MarkoJa/homeassistant-pythemo/issues",
     "requirements": [
         "pythemo==0.3.2"
     ],
