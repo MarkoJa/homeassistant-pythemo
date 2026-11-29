@@ -55,7 +55,7 @@ class ThemoClimate(ThemoAvailabilityMixin, CoordinatorEntity, ClimateEntity):
         self._device = device
         self._attr_name = device.name
         self._attr_unique_id = f"{device.device_id}_climate"
-        self._attr_temperature_unit = UnitOfTemperature.CELSIUS
+        self._attr_native_temperature_unit = UnitOfTemperature.CELSIUS
         self._attr_hvac_modes = list(THEMO_TO_HA_MODES.values())
         self._attr_device_info = device_info
 
@@ -78,12 +78,12 @@ class ThemoClimate(ThemoAvailabilityMixin, CoordinatorEntity, ClimateEntity):
         return ClimateEntityFeature.TURN_ON | ClimateEntityFeature.TURN_OFF
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         return self._device.info
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target temperature."""
         return self._device.manual_temperature
 
