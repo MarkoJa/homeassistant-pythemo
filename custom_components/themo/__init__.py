@@ -77,12 +77,16 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         """Import new hourly energy data, logging in again if the token expired."""
         try:
             try:
-                await async_import_energy(hass, themo_client, devices, extras)
+                await async_import_energy(
+                    hass, config_entry, themo_client, devices, extras
+                )
             except httpx.HTTPStatusError as err:
                 if err.response.status_code != 401:
                     raise
                 await themo_client.authenticate()
-                await async_import_energy(hass, themo_client, devices, extras)
+                await async_import_energy(
+                    hass, config_entry, themo_client, devices, extras
+                )
         except httpx.HTTPError as err:
             _LOGGER.warning("Failed to import Themo energy data: %s", err)
         # Also without new data, so today starts from 0 after midnight
