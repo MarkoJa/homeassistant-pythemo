@@ -83,7 +83,9 @@ async def _async_get_hourly_data(
 def _hourly_energy(blocks: list[dict]) -> list[tuple[datetime, float | None]]:
     """Return (hour start, kWh) pairs from hourly data blocks.
 
-    The time stamps of the energy series are hour ends.
+    The time stamps of the energy series are hour ends. The cloud sometimes
+    repeats a time stamp: the first point is the finished hour, the others are
+    early copies of the next hour, which comes again with its own time stamp.
     """
     for block in blocks:
         names = [series["Name"] for series in block.get("TimeSeriesDefinitions", [])]
@@ -91,7 +93,11 @@ def _hourly_energy(blocks: list[dict]) -> list[tuple[datetime, float | None]]:
             continue
         index = names.index(ENERGY_SERIES)
         hours = []
+        previous = None
         for point in block["TimeSeries"]:
+            if point["Time"] == previous:
+                continue
+            previous = point["Time"]
             values = point["Values"]
             mwh = values[index] if len(values) > index else None
             hours.append(
